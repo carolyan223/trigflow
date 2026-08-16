@@ -2,8 +2,6 @@
 
 An interactive visual intuition engine and study assistant built specifically for **Honors Trigonometry** and **Math Analysis** students.
 
-🔗 **Live Demo:** [https://YOUR-GITHUB-USERNAME.github.io/YOUR-REPO-NAME/](https://YOUR-GITHUB-USERNAME.github.io/YOUR-REPO-NAME/)
-
 ---
 
 ## 🌟 Key Features
