@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrigFlow — Visual Intuition & Study Portal for Trig & Math Analysis</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#eef2ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 900: '#312e81' },
+            accent: { 400: '#38bdf8', 500: '#0ea5e9' }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- KaTeX for Math Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+
+  <style>
+    /* Custom scrollbar for chat and clean UI */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .glass-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+    canvas { touch-action: none; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
+
+  <!-- ================= HEADER / NAV ================= -->
+  <header class="sticky top-0 z-50 glass-card border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="p-2 bg-gradient-to-tr from-brand-600 to-accent-400 rounded-xl shadow-lg shadow-brand-500/20">
+          <i data-lucide="activity" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <span class="text-xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-200 to-brand-500">TrigFlow</span>
+          <span class="hidden sm:inline-block ml-2 px-2 py-0.5 text-xs font-semibold bg-brand-500/10 text-brand-400 border border-brand-500/20 rounded-full">Honors Trig & Math Analysis</span>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center space-x-1 sm:space-x-2">
+        <button onclick="switchTab('visual-labs')" id="tab-visual-labs" class="nav-btn flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-all bg-brand-600 text-white shadow-md shadow-brand-600/30">
+          <i data-lucide="compass" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Visual Labs</span>
+        </button>
+        <button onclick="switchTab('ai-assistant')" id="tab-ai-assistant" class="nav-btn flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="bot" class="w-4 h-4"></i>
+          <span class="hidden md:inline">AI Assistant</span>
+        </button>
+        <button onclick="switchTab('cheatsheet')" id="tab-cheatsheet" class="nav-btn flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Formula Hub</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT CONTAINER ================= -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ================= TAB 1: VISUAL LABS ================= -->
+    <section id="sec-visual-labs" class="space-y-6">
+      
+      <!-- Sub-Nav Pill Controls for Visualizers -->
+      <div class="flex flex-wrap items-center justify-between gap-4 p-2 glass-card rounded-xl">
+        <div class="flex items-center space-x-2 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
+          <button onclick="switchLab('unit-circle')" id="lab-btn-unit-circle" class="lab-pill-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all bg-brand-600 text-white">
+            Unit Circle & Wave Sync
+          </button>
+          <button onclick="switchLab('transformation')" id="lab-btn-transformation" class="lab-pill-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white">
+            Wave Transformation ($y = A\sin(B(x-C))+D$)
+          </button>
+          <button onclick="switchLab('polar')" id="lab-btn-polar" class="lab-pill-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white">
+            Polar Curve Tracing ($r = f(\theta)$)
+          </button>
+        </div>
+      </div>
+
+      <!-- LAB 1: UNIT CIRCLE & WAVE SYNCHRONIZER -->
+      <div id="lab-unit-circle" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Canvas Viewports -->
+        <div class="lg:col-span-8 glass-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+              <i data-lucide="circle-dot" class="w-4 h-4 text-brand-400"></i> Interactive Unit Circle & Dynamic Wave Projection
+            </h2>
+            <span class="text-xs text-slate-400 font-mono" id="degree-label">45° (π/4 rad)</span>
+          </div>
+          
+          <div class="relative w-full aspect-[16/9] bg-slate-900/90 rounded-xl overflow-hidden border border-slate-800">
+            <canvas id="canvas-unit-circle" class="w-full h-full block"></canvas>
+          </div>
+
+          <!-- Quick Angle Buttons -->
+          <div class="mt-4 flex flex-wrap gap-2 items-center justify-between">
+            <span class="text-xs text-slate-400 font-medium">Preset Angles:</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="setAngle(0)" class="px-2.5 py-1 text-xs bg-slate-800 hover:bg-slate-700 rounded-md font-mono text-slate-300">0°</button>
+              <button onclick="setAngle(30)" class="px-2.5 py-1 text-xs bg-slate-800 hover:bg-slate-700 rounded-md font-mono text-slate-300">30° (π/6)</button>
+              <button onclick="setAngle(45)" class="px-2.5 py-1 text-xs bg-slate-800 hover:bg-slate-700 rounded-md font-mono text-slate-300">45° (π/4)</button>
+              <button onclick="setAngle(60)" class="px-2.5 py-1 text-xs bg-slate-800 hover:bg-slate-700 rounded-md font-mono text-slate-300">60° (π/3)</button>
+              <button onclick="setAngle(90)" class="px-2.5 py-1 text-xs bg-slate-800 hover:bg-slate-700 rounded-md font-mono text-slate-300">90° (π/2)</button>
+              <button onclick="setAngle(135)" class="px-2.5 py-1 text-xs bg-slate-800 hover:bg-slate-700 rounded-md font-mono text-slate-300">135°</button>
+              <button onclick="setAngle(180)" class="px-2.5 py-1 text-xs bg-slate-800 hover:bg-slate-700 rounded-md font-mono text-slate-300">180° (π)</button>
+              <button onclick="setAngle(270)" class="px-2.5 py-1 text-xs bg-slate-800 hover:bg-slate-700 rounded-md font-mono text-slate-300">270° (3π/2)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls & Exact Values Panel -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">Angle Controller</h3>
+            
+            <div class="space-y-2">
+              <div class="flex justify-between text-xs text-slate-300">
+                <span>Angle ($\theta$)</span>
+                <span id="slider-val-angle" class="font-mono text-brand-400">45°</span>
+              </div>
+              <input type="range" id="input-angle" min="0" max="360" value="45" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500">
+            </div>
+
+            <div class="border-t border-slate-800 pt-4 space-y-3">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Exact Values</h4>
+              <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+                <div class="p-2.5 bg-slate-900/80 rounded-lg border border-slate-800/80">
+                  <span class="text-rose-400 block font-semibold mb-0.5">cos(&theta;) [x]</span>
+                  <span id="val-cos" class="text-sm font-bold">√2/2</span>
+                </div>
+                <div class="p-2.5 bg-slate-900/80 rounded-lg border border-slate-800/80">
+                  <span class="text-emerald-400 block font-semibold mb-0.5">sin(&theta;) [y]</span>
+                  <span id="val-sin" class="text-sm font-bold">√2/2</span>
+                </div>
+                <div class="p-2.5 bg-slate-900/80 rounded-lg border border-slate-800/80">
+                  <span class="text-amber-400 block font-semibold mb-0.5">tan(&theta;) [y/x]</span>
+                  <span id="val-tan" class="text-sm font-bold">1</span>
+                </div>
+                <div class="p-2.5 bg-slate-900/80 rounded-lg border border-slate-800/80">
+                  <span class="text-purple-400 block font-semibold mb-0.5">sec(&theta;) [1/x]</span>
+                  <span id="val-sec" class="text-sm font-bold">√2</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 border border-brand-500/20 bg-brand-500/5">
+            <div class="flex items-start gap-3">
+              <i data-lucide="sparkles" class="w-5 h-5 text-brand-400 shrink-0 mt-0.5"></i>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                <strong class="text-brand-300">Key Insight:</strong> Notice how the vertical height ($y = \sin\theta$) on the circle maps directly across to form the sinusoidal wave height.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAB 2: WAVE TRANSFORMATION EXPLORER -->
+      <div id="lab-transformation" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 glass-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+              <i data-lucide="sliders" class="w-4 h-4 text-brand-400"></i> $y = A\sin(B(x - C)) + D$
+            </h2>
+            <div class="flex items-center space-x-4 text-xs font-mono">
+              <span class="text-slate-400">Base Wave: <span class="text-slate-500">y = sin(x)</span></span>
+              <span class="text-brand-400">Transformed: <span id="eqn-display" class="font-bold text-white">y = 1 sin(1x)</span></span>
+            </div>
+          </div>
+          
+          <div class="relative w-full aspect-[16/9] bg-slate-900/90 rounded-xl overflow-hidden border border-slate-800">
+            <canvas id="canvas-transform" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+
+        <!-- Parameters Slider Panel -->
+        <div class="lg:col-span-4 glass-card rounded-2xl p-5 space-y-5">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">Transformation Parameters</h3>
+
+          <!-- Slider A -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-300">Amplitude ($A$)</span>
+              <span id="val-A" class="font-mono text-brand-400">1.0</span>
+            </div>
+            <input type="range" id="input-A" min="-3" max="3" step="0.1" value="1" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500">
+          </div>
+
+          <!-- Slider B -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-300">Frequency / Period factor ($B$)</span>
+              <span id="val-B" class="font-mono text-brand-400">1.0</span>
+            </div>
+            <input type="range" id="input-B" min="0.2" max="4" step="0.1" value="1" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500">
+          </div>
+
+          <!-- Slider C -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-300">Phase Shift ($C$)</span>
+              <span id="val-C" class="font-mono text-brand-400">0.0</span>
+            </div>
+            <input type="range" id="input-C" min="-3.14" max="3.14" step="0.1" value="0" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500">
+          </div>
+
+          <!-- Slider D -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-300">Vertical Midline ($D$)</span>
+              <span id="val-D" class="font-mono text-brand-400">0.0</span>
+            </div>
+            <input type="range" id="input-D" min="-2" max="2" step="0.1" value="0" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500">
+          </div>
+
+          <!-- Derived Properties -->
+          <div class="border-t border-slate-800 pt-4 space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Derived Properties</h4>
+            <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+              <div class="p-2 bg-slate-900/80 rounded border border-slate-800">
+                <span class="text-slate-400 block">Period ($2\pi/B$)</span>
+                <span id="derived-period" class="font-bold text-slate-200">2π (6.28)</span>
+              </div>
+              <div class="p-2 bg-slate-900/80 rounded border border-slate-800">
+                <span class="text-slate-400 block">Domain</span>
+                <span class="font-bold text-slate-200">(-∞, ∞)</span>
+              </div>
+              <div class="p-2 bg-slate-900/80 rounded border border-slate-800">
+                <span class="text-slate-400 block">Range</span>
+                <span id="derived-range" class="font-bold text-slate-200">[-1, 1]</span>
+              </div>
+              <div class="p-2 bg-slate-900/80 rounded border border-slate-800">
+                <span class="text-slate-400 block">Midline</span>
+                <span id="derived-midline" class="font-bold text-slate-200">y = 0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAB 3: POLAR CURVE TRACER -->
+      <div id="lab-polar" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 glass-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+              <i data-lucide="flower2" class="w-4 h-4 text-brand-400"></i> Polar Coordinate Animator ($r = f(\theta)$)
+            </h2>
+            <div class="flex items-center space-x-2">
+              <button id="btn-toggle-animate" onclick="togglePolarAnimation()" class="px-3 py-1 bg-brand-600 hover:bg-brand-500 text-xs font-medium rounded-md flex items-center gap-1">
+                <i data-lucide="play" class="w-3 h-3"></i> Animate Trace
+              </button>
+            </div>
+          </div>
+          
+          <div class="relative w-full aspect-[16/9] bg-slate-900/90 rounded-xl overflow-hidden border border-slate-800">
+            <canvas id="canvas-polar" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+
+        <!-- Polar Curve Presets & Controls -->
+        <div class="lg:col-span-4 glass-card rounded-2xl p-5 space-y-4">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">Polar Curve Type</h3>
+
+          <div class="space-y-2">
+            <label class="text-xs text-slate-300">Select Curve Preset:</label>
+            <select id="select-polar-preset" onchange="updatePolarPreset()" class="w-full bg-slate-900 border border-slate-800 text-xs text-slate-200 rounded-lg p-2.5 focus:outline-none focus:border-brand-500">
+              <option value="rose-3">3-Petal Rose: r = cos(3θ)</option>
+              <option value="rose-4">4-Petal Rose: r = cos(2θ)</option>
+              <option value="cardioid">Cardioid: r = 1 + cos(θ)</option>
+              <option value="limacon">Inner Loop Limaçon: r = 1 + 2cos(θ)</option>
+              <option value="spiral">Archimedean Spiral: r = 0.3θ</option>
+            </select>
+          </div>
+
+          <div class="space-y-2 border-t border-slate-800 pt-4">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-300">Scale / Petal Size ($a$)</span>
+              <span id="val-polar-a" class="font-mono text-brand-400">1.5</span>
+            </div>
+            <input type="range" id="input-polar-a" min="0.5" max="3" step="0.1" value="1.5" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500">
+          </div>
+
+          <div class="p-3 bg-slate-900/80 rounded-xl border border-slate-800 text-xs text-slate-300 space-y-1">
+            <span class="font-semibold text-brand-400 block">Math Analysis Tip:</span>
+            <p id="polar-tip-text">For rose curves $r = a\cos(n\theta)$, if $n$ is odd, there are $n$ petals. If $n$ is even, there are $2n$ petals.</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= TAB 2: AI ASSISTANT ================= -->
+    <section id="sec-ai-assistant" class="hidden max-w-4xl mx-auto space-y-6">
+      
+      <div class="glass-card rounded-2xl p-6 border border-slate-800 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800/80 pb-4">
+          <div class="flex items-center space-x-3">
+            <div class="p-2.5 bg-brand-500/10 border border-brand-500/20 rounded-xl">
+              <i data-lucide="bot" class="w-6 h-6 text-brand-400"></i>
+            </div>
+            <div>
+              <h2 class="text-lg font-bold text-white">TrigFlow AI Study Companion</h2>
+              <p class="text-xs text-slate-400">Instant answers, conceptual intuition & curated learning resource connections</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full">System Ready</span>
+        </div>
+
+        <!-- Quick Question Chips -->
+        <div class="space-y-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Suggested Topics:</span>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="askBot('How do I prove analytic trig identities?')" class="chip-btn px-3 py-1.5 text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 rounded-lg transition-all">
+              💡 Proving Trig Identities
+            </button>
+            <button onclick="askBot('Explain phase shift vs period')" class="chip-btn px-3 py-1.5 text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 rounded-lg transition-all">
+              🌊 Phase Shift vs Period
+            </button>
+            <button onclick="askBot('How do I convert Cartesian to Polar coordinates?')" class="chip-btn px-3 py-1.5 text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 rounded-lg transition-all">
+              🎯 Polar vs Cartesian Conversion
+            </button>
+            <button onclick="askBot('What is De Moivres Theorem?')" class="chip-btn px-3 py-1.5 text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 rounded-lg transition-all">
+              ⚡ De Moivre's Theorem
+            </button>
+          </div>
+        </div>
+
+        <!-- Chat Stream Box -->
+        <div id="chat-stream" class="h-[400px] overflow-y-auto space-y-4 p-4 bg-slate-900/90 rounded-xl border border-slate-800/80">
+          
+          <!-- Default Bot Welcome Message -->
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-brand-600/20 border border-brand-500/30 flex items-center justify-center shrink-0">
+              <i data-lucide="bot" class="w-4 h-4 text-brand-400"></i>
+            </div>
+            <div class="glass-card p-4 rounded-2xl rounded-tl-none max-w-2xl text-xs sm:text-sm text-slate-200 space-y-2">
+              <p>Welcome! I'm your <strong>TrigFlow Study Assistant</strong>. Ask me anything about Honors Trigonometry, Analytical Proofs, Vector algebra, or Math Analysis.</p>
+              <p class="text-slate-400 text-xs">Click one of the suggested topics above or type your question below to receive step-by-step breakdowns and video resource recommendations!</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Input Bar -->
+        <form onsubmit="handleChatSubmit(event)" class="flex gap-2">
+          <input type="text" id="chat-input" placeholder="Ask a question (e.g. 'How do double angle identities work?')..." class="flex-grow bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand-500 transition-all">
+          <button type="submit" class="px-5 py-3 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-sm font-medium transition-all shadow-md shadow-brand-600/20 flex items-center justify-center">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+
+    </section>
+
+    <!-- ================= TAB 3: CHEATSHEET & FORMULA HUB ================= -->
+    <section id="sec-cheatsheet" class="hidden space-y-6">
+      
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-white">Honors Trig & Math Analysis Reference Hub</h2>
+          <p class="text-xs text-slate-400">Essential identities, formulas, and theorems formatted with LaTeX</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        
+        <!-- Card 1: Fundamental Pythagorean Identities -->
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center space-x-2 border-b border-slate-800 pb-2">
+            <i data-lucide="triangle" class="w-4 h-4 text-brand-400"></i>
+            <h3 class="text-sm font-bold text-slate-200">Pythagorean Identities</h3>
+          </div>
+          <div class="space-y-2 text-xs font-mono text-slate-300">
+            <p class="p-2 bg-slate-900/80 rounded border border-slate-800">$$\sin^2\theta + \cos^2\theta = 1$$</p>
+            <p class="p-2 bg-slate-900/80 rounded border border-slate-800">$$1 + \tan^2\theta = \sec^2\theta$$</p>
+            <p class="p-2 bg-slate-900/80 rounded border border-slate-800">$$1 + \cot^2\theta = \csc^2\theta$$</p>
+          </div>
+        </div>
+
+        <!-- Card 2: Double & Half Angle -->
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center space-x-2 border-b border-slate-800 pb-2">
+            <i data-lucide="repeat" class="w-4 h-4 text-emerald-400"></i>
+            <h3 class="text-sm font-bold text-slate-200">Double & Half-Angle Formulas</h3>
+          </div>
+          <div class="space-y-2 text-xs font-mono text-slate-300">
+            <p class="p-2 bg-slate-900/80 rounded border border-slate-800">$$\sin(2\theta) = 2\sin\theta\cos\theta$$</p>
+            <p class="p-2 bg-slate-900/80 rounded border border-slate-800">$$\cos(2\theta) = \cos^2\theta - \sin^2\theta$$</p>
+            <p class="p-2 bg-slate-900/80 rounded border border-slate-800">$$\sin\left(\frac{\theta}{2}\right) = \pm\sqrt{\frac{1 - \cos\theta}{2}}$$</p>
+          </div>
+        </div>
+
+        <!-- Card 3: Polar & Complex Numbers -->
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center space-x-2 border-b border-slate-800 pb-2">
+            <i data-lucide="radial" class="w-4 h-4 text-amber-400"></i>
+            <h3 class="text-sm font-bold text-slate-200">Polar Conversions & De Moivre</h3>
+          </div>
+          <div class="space-y-2 text-xs font-mono text-slate-300">
+            <p class="p-2 bg-slate-900/80 rounded border border-slate-800">$$x = r\cos\theta, \quad y = r\sin\theta$$</p>
+            <p class="p-2 bg-slate-900/80 rounded border border-slate-800">$$r = \sqrt{x^2 + y^2}, \quad \tan\theta = \frac{y}{x}$$</p>
+            <p class="p-2 bg-slate-900/80 rounded border border-slate-800">$$(r(\cos\theta + i\sin\theta))^n = r^n(\cos(n\theta) + i\sin(n\theta))$$</p>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="glass-card border-t border-slate-800/80 py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+      <p class="text-xs text-slate-400">
+        TrigFlow — Visual Intuition & Interactive Learning Engine for Advanced High School Mathematics.
+      </p>
+      <p class="text-xs text-slate-500 font-mono">
+        Built with HTML5 Canvas, Tailwind CSS, KaTeX, and JavaScript • Open Source Education
+      </p>
+    </div>
+  </footer>
+
+  <!-- ================= JAVASCRIPT CORE ENGINE ================= -->
+  <script>
+    // --- Initialize Lucide Icons ---
+    lucide.createIcons();
+
+    // --- Tab Navigation Engine ---
+    function switchTab(tabId) {
+      ['visual-labs', 'ai-assistant', 'cheatsheet'].forEach(id => {
+        document.getElementById(`sec-${id}`).classList.add('hidden');
+        const btn = document.getElementById(`tab-${id}`);
+        btn.classList.remove('bg-brand-600', 'text-white', 'shadow-md');
+        btn.classList.add('text-slate-400');
+      });
+
+      document.getElementById(`sec-${tabId}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tab-${tabId}`);
+      activeBtn.classList.add('bg-brand-600', 'text-white', 'shadow-md');
+      activeBtn.classList.remove('text-slate-400');
+
+      if (tabId === 'visual-labs') {
+        resizeCanvases();
+      }
+    }
+
+    // --- Visual Lab Sub-Nav ---
+    let currentLab = 'unit-circle';
+    function switchLab(labId) {
+      currentLab = labId;
+      ['unit-circle', 'transformation', 'polar'].forEach(id => {
+        document.getElementById(`lab-${id}`).classList.add('hidden');
+        const btn = document.getElementById(`lab-btn-${id}`);
+        btn.classList.remove('bg-brand-600', 'text-white');
+        btn.classList.add('text-slate-400');
+      });
+
+      document.getElementById(`lab-${labId}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`lab-btn-${labId}`);
+      activeBtn.classList.add('bg-brand-600', 'text-white');
+      activeBtn.classList.remove('text-slate-400');
+
+      resizeCanvases();
+    }
+
+    // --- Canvas Resize Handling ---
+    function resizeCanvases() {
+      setTimeout(() => {
+        [canvasUC, canvasTrans, canvasPolar].forEach(canvas => {
+          if (canvas && canvas.parentElement) {
+            canvas.width = canvas.parentElement.clientWidth * window.devicePixelRatio;
+            canvas.height = canvas.parentElement.clientHeight * window.devicePixelRatio;
+          }
+        });
+        drawUnitCircleLab();
+        drawTransformationLab();
+        drawPolarLab();
+      }, 50);
+    }
+    window.addEventListener('resize', resizeCanvases);
+
+    // ================= LAB 1: UNIT CIRCLE & WAVE =================
+    const canvasUC = document.getElementById('canvas-unit-circle');
+    const ctxUC = canvasUC.getContext('2d');
+    let currentAngleDeg = 45;
+
+    const inputAngle = document.getElementById('input-angle');
+    inputAngle.addEventListener('input', (e) => {
+      currentAngleDeg = parseFloat(e.target.value);
+      updateUnitCircleState();
+    });
+
+    function setAngle(deg) {
+      currentAngleDeg = deg;
+      inputAngle.value = deg;
+      updateUnitCircleState();
+    }
+
+    function updateUnitCircleState() {
+      document.getElementById('slider-val-angle').innerText = `${currentAngleDeg}°`;
+      const rad = (currentAngleDeg * Math.PI) / 180;
+      document.getElementById('degree-label').innerText = `${currentAngleDeg}° (${(rad/Math.PI).toFixed(2)}π rad)`;
+
+      // Update Exact Values Display
+      const cosVal = Math.cos(rad);
+      const sinVal = Math.sin(rad);
+      document.getElementById('val-cos').innerText = formatExactRadical(currentAngleDeg, 'cos');
+      document.getElementById('val-sin').innerText = formatExactRadical(currentAngleDeg, 'sin');
+      document.getElementById('val-tan').innerText = Math.abs(cosVal) < 0.001 ? 'Undefined' : (sinVal/cosVal).toFixed(2);
+      document.getElementById('val-sec').innerText = Math.abs(cosVal) < 0.001 ? 'Undefined' : (1/cosVal).toFixed(2);
+
+      drawUnitCircleLab();
+    }
+
+    function formatExactRadical(deg, fn) {
+      const norm = ((deg % 360) + 360) % 360;
+      const radicals = {
+        0: { cos: "1", sin: "0" },
+        30: { cos: "√3/2", sin: "1/2" },
+        45: { cos: "√2/2", sin: "√2/2" },
+        60: { cos: "1/2", sin: "√3/2" },
+        90: { cos: "0", sin: "1" },
+        120: { cos: "-1/2", sin: "√3/2" },
+        135: { cos: "-√2/2", sin: "√2/2" },
+        150: { cos: "-√3/2", sin: "1/2" },
+        180: { cos: "-1", sin: "0" },
+        270: { cos: "0", sin: "-1" },
+        360: { cos: "1", sin: "0" }
+      };
+      if (radicals[norm]) return radicals[norm][fn];
+      return fn === 'cos' ? Math.cos(norm*Math.PI/180).toFixed(2) : Math.sin(norm*Math.PI/180).toFixed(2);
+    }
+
+    function drawUnitCircleLab() {
+      if (!canvasUC || !canvasUC.width) return;
+      const w = canvasUC.width;
+      const h = canvasUC.height;
+      const dpr = window.devicePixelRatio || 1;
+      
+      ctxUC.clearRect(0, 0, w, h);
+
+      const splitX = w * 0.35;
+      const centerY = h / 2;
+      const radius = Math.min(splitX, h) * 0.35;
+      const centerX = splitX / 2;
+
+      // Draw Grid / Axes
+      ctxUC.strokeStyle = '#334155';
+      ctxUC.lineWidth = 1 * dpr;
+
+      // Circle Axes
+      ctxUC.beginPath();
+      ctxUC.moveTo(centerX - radius - 20, centerY); ctxUC.lineTo(centerX + radius + 20, centerY);
+      ctxUC.moveTo(centerX, centerY - radius - 20); ctxUC.lineTo(centerX, centerY + radius + 20);
+      ctxUC.stroke();
+
+      // Unit Circle Outline
+      ctxUC.beginPath();
+      ctxUC.arc(centerX, centerY, radius, 0, Math.PI * 2);
+      ctxUC.strokeStyle = '#475569';
+      ctxUC.lineWidth = 2 * dpr;
+      ctxUC.stroke();
+
+      // Angle Calculations
+      const rad = (currentAngleDeg * Math.PI) / 180;
+      const px = centerX + radius * Math.cos(rad);
+      const py = centerY - radius * Math.sin(rad);
+
+      // Triangle on Circle
+      ctxUC.beginPath();
+      ctxUC.moveTo(centerX, centerY);
+      ctxUC.lineTo(px, centerY);
+      ctxUC.strokeStyle = '#f43f5e'; // Cosine Red
+      ctxUC.lineWidth = 3 * dpr;
+      ctxUC.stroke();
+
+      ctxUC.beginPath();
+      ctxUC.moveTo(px, centerY);
+      ctxUC.lineTo(px, py);
+      ctxUC.strokeStyle = '#10b981'; // Sine Green
+      ctxUC.lineWidth = 3 * dpr;
+      ctxUC.stroke();
+
+      ctxUC.beginPath();
+      ctxUC.moveTo(centerX, centerY);
+      ctxUC.lineTo(px, py);
+      ctxUC.strokeStyle = '#6366f1'; // Radius Hypotenuse
+      ctxUC.lineWidth = 2 * dpr;
+      ctxUC.stroke();
+
+      // Point on Circle
+      ctxUC.beginPath();
+      ctxUC.arc(px, py, 5 * dpr, 0, Math.PI * 2);
+      ctxUC.fillStyle = '#38bdf8';
+      ctxUC.fill();
+
+      // --- Wave Graph Side ---
+      const waveStartX = splitX + 20;
+      const waveWidth = w - waveStartX - 20;
+
+      // Wave Axis
+      ctxUC.beginPath();
+      ctxUC.moveTo(waveStartX, centerY);
+      ctxUC.lineTo(waveStartX + waveWidth, centerY);
+      ctxUC.strokeStyle = '#334155';
+      ctxUC.lineWidth = 1 * dpr;
+      ctxUC.stroke();
+
+      // Plot Sine Wave
+      ctxUC.beginPath();
+      for (let x = 0; x <= waveWidth; x++) {
+        const angle = (x / waveWidth) * (Math.PI * 2);
+        const y = centerY - radius * Math.sin(angle);
+        if (x === 0) ctxUC.moveTo(waveStartX + x, y);
+        else ctxUC.lineTo(waveStartX + x, y);
+      }
+      ctxUC.strokeStyle = '#6366f1';
+      ctxUC.lineWidth = 2 * dpr;
+      ctxUC.stroke();
+
+      // Current Point on Wave
+      const currentWaveX = waveStartX + (rad / (Math.PI * 2)) * waveWidth;
+      ctxUC.beginPath();
+      ctxUC.arc(currentWaveX, py, 5 * dpr, 0, Math.PI * 2);
+      ctxUC.fillStyle = '#10b981';
+      ctxUC.fill();
+
+      // Projection Line Connecting Circle to Wave
+      ctxUC.beginPath();
+      ctxUC.setLineDash([4 * dpr, 4 * dpr]);
+      ctxUC.moveTo(px, py);
+      ctxUC.lineTo(currentWaveX, py);
+      ctxUC.strokeStyle = '#10b981';
+      ctxUC.lineWidth = 1.5 * dpr;
+      ctxUC.stroke();
+      ctxUC.setLineDash([]);
+    }
+
+    // ================= LAB 2: WAVE TRANSFORMATIONS =================
+    const canvasTrans = document.getElementById('canvas-transform');
+    const ctxTrans = canvasTrans.getContext('2d');
+
+    const inputA = document.getElementById('input-A');
+    const inputB = document.getElementById('input-B');
+    const inputC = document.getElementById('input-C');
+    const inputD = document.getElementById('input-D');
+
+    [inputA, inputB, inputC, inputD].forEach(input => {
+      input.addEventListener('input', updateTransformLab);
+    });
+
+    function updateTransformLab() {
+      const A = parseFloat(inputA.value);
+      const B = parseFloat(inputB.value);
+      const C = parseFloat(inputC.value);
+      const D = parseFloat(inputD.value);
+
+      document.getElementById('val-A').innerText = A.toFixed(1);
+      document.getElementById('val-B').innerText = B.toFixed(1);
+      document.getElementById('val-C').innerText = C.toFixed(1);
+      document.getElementById('val-D').innerText = D.toFixed(1);
+
+      document.getElementById('eqn-display').innerText = `y = ${A}sin(${B}(x - ${C})) + ${D}`;
+      document.getElementById('derived-period').innerText = `${(2*Math.PI/B).toFixed(2)} (${(2/B).toFixed(2)}π)`;
+      document.getElementById('derived-range').innerText = `[${(D - Math.abs(A)).toFixed(1)}, ${(D + Math.abs(A)).toFixed(1)}]`;
+      document.getElementById('derived-midline').innerText = `y = ${D.toFixed(1)}`;
+
+      drawTransformationLab();
+    }
+
+    function drawTransformationLab() {
+      if (!canvasTrans || !canvasTrans.width) return;
+      const w = canvasTrans.width;
+      const h = canvasTrans.height;
+      const dpr = window.devicePixelRatio || 1;
+
+      ctxTrans.clearRect(0, 0, w, h);
+
+      const centerY = h / 2;
+      const scaleY = h / 8;
+      const scaleX = w / (4 * Math.PI);
+
+      // Grid
+      ctxTrans.strokeStyle = '#1e293b';
+      ctxTrans.lineWidth = 1 * dpr;
+      ctxTrans.beginPath();
+      ctxTrans.moveTo(0, centerY); ctxTrans.lineTo(w, centerY);
+      ctxTrans.stroke();
+
+      // Base Wave y = sin(x)
+      ctxTrans.beginPath();
+      for (let x = 0; x < w; x++) {
+        const mathX = (x - w/2) / scaleX;
+        const mathY = Math.sin(mathX);
+        const canvasY = centerY - mathY * scaleY;
+        if (x === 0) ctxTrans.moveTo(x, canvasY);
+        else ctxTrans.lineTo(x, canvasY);
+      }
+      ctxTrans.strokeStyle = '#475569';
+      ctxTrans.lineWidth = 1.5 * dpr;
+      ctxTrans.setLineDash([4 * dpr, 4 * dpr]);
+      ctxTrans.stroke();
+      ctxTrans.setLineDash([]);
+
+      // Transformed Wave
+      const A = parseFloat(inputA.value);
+      const B = parseFloat(inputB.value);
+      const C = parseFloat(inputC.value);
+      const D = parseFloat(inputD.value);
+
+      ctxTrans.beginPath();
+      for (let x = 0; x < w; x++) {
+        const mathX = (x - w/2) / scaleX;
+        const mathY = A * Math.sin(B * (mathX - C)) + D;
+        const canvasY = centerY - mathY * scaleY;
+        if (x === 0) ctxTrans.moveTo(x, canvasY);
+        else ctxTrans.lineTo(x, canvasY);
+      }
+      ctxTrans.strokeStyle = '#6366f1';
+      ctxTrans.lineWidth = 3 * dpr;
+      ctxTrans.stroke();
+    }
+
+    // ================= LAB 3: POLAR CURVES =================
+    const canvasPolar = document.getElementById('canvas-polar');
+    const ctxPolar = canvasPolar.getContext('2d');
+    let polarAnimationId = null;
+    let polarTraceAngle = 0;
+    let isPolarAnimating = false;
+
+    function updatePolarPreset() {
+      const preset = document.getElementById('select-polar-preset').value;
+      const tipText = document.getElementById('polar-tip-text');
+      
+      if (preset.startsWith('rose')) {
+        tipText.innerText = "Rose curves r = a*cos(n*theta): Odd n gives n petals; even n gives 2n petals.";
+      } else if (preset === 'cardioid') {
+        tipText.innerText = "Cardioids r = a(1 + cos(theta)) are heart-shaped polar curves passing through the origin.";
+      } else if (preset === 'limacon') {
+        tipText.innerText = "When a < b in r = a + b*cos(theta), the curve forms an inner loop!";
+      } else {
+        tipText.innerText = "Archimedean spirals r = a*theta expand linearly as theta increases.";
+      }
+      drawPolarLab();
+    }
+
+    function togglePolarAnimation() {
+      isPolarAnimating = !isPolarAnimating;
+      const btn = document.getElementById('btn-toggle-animate');
+      if (isPolarAnimating) {
+        btn.innerHTML = `<i data-lucide="pause" class="w-3 h-3"></i> Pause Trace`;
+        animatePolar();
+      } else {
+        btn.innerHTML = `<i data-lucide="play" class="w-3 h-3"></i> Animate Trace`;
+        cancelAnimationFrame(polarAnimationId);
+      }
+      lucide.createIcons();
+    }
+
+    function animatePolar() {
+      polarTraceAngle += 0.03;
+      if (polarTraceAngle > Math.PI * 4) polarTraceAngle = 0;
+      drawPolarLab();
+      if (isPolarAnimating) {
+        polarAnimationId = requestAnimationFrame(animatePolar);
+      }
+    }
+
+    function drawPolarLab() {
+      if (!canvasPolar || !canvasPolar.width) return;
+      const w = canvasPolar.width;
+      const h = canvasPolar.height;
+      const dpr = window.devicePixelRatio || 1;
+
+      ctxPolar.clearRect(0, 0, w, h);
+
+      const centerX = w / 2;
+      const centerY = h / 2;
+      const scale = Math.min(w, h) / 8;
+
+      // Polar Concentric Circles
+      ctxPolar.strokeStyle = '#1e293b';
+      ctxPolar.lineWidth = 1 * dpr;
+      for (let r = 1; r <= 3; r++) {
+        ctxPolar.beginPath();
+        ctxPolar.arc(centerX, centerY, r * scale, 0, Math.PI * 2);
+        ctxPolar.stroke();
+      }
+
+      // Curve Equation Function
+      const preset = document.getElementById('select-polar-preset').value;
+      const a = parseFloat(document.getElementById('input-polar-a').value);
+
+      function getR(theta) {
+        if (preset === 'rose-3') return a * Math.cos(3 * theta);
+        if (preset === 'rose-4') return a * Math.cos(2 * theta);
+        if (preset === 'cardioid') return a * (1 + Math.cos(theta));
+        if (preset === 'limacon') return a * (0.5 + Math.cos(theta));
+        if (preset === 'spiral') return a * 0.2 * theta;
+        return a * Math.cos(3 * theta);
+      }
+
+      // Plot Full Polar Curve
+      ctxPolar.beginPath();
+      const maxTheta = preset === 'spiral' ? Math.PI * 6 : Math.PI * 2;
+      for (let theta = 0; theta <= maxTheta; theta += 0.01) {
+        const r = getR(theta);
+        const x = centerX + r * scale * Math.cos(theta);
+        const y = centerY - r * scale * Math.sin(theta);
+        if (theta === 0) ctxPolar.moveTo(x, y);
+        else ctxPolar.lineTo(x, y);
+      }
+      ctxPolar.strokeStyle = '#38bdf8';
+      ctxPolar.lineWidth = 2.5 * dpr;
+      ctxPolar.stroke();
+
+      // Dynamic Tracing Vector
+      if (isPolarAnimating) {
+        const currentR = getR(polarTraceAngle);
+        const traceX = centerX + currentR * scale * Math.cos(polarTraceAngle);
+        const traceY = centerY - currentR * scale * Math.sin(polarTraceAngle);
+
+        ctxPolar.beginPath();
+        ctxPolar.moveTo(centerX, centerY);
+        ctxPolar.lineTo(traceX, traceY);
+        ctxPolar.strokeStyle = '#f43f5e';
+        ctxPolar.lineWidth = 2 * dpr;
+        ctxPolar.stroke();
+
+        ctxPolar.beginPath();
+        ctxPolar.arc(traceX, traceY, 6 * dpr, 0, Math.PI * 2);
+        ctxPolar.fillStyle = '#f43f5e';
+        ctxPolar.fill();
+      }
+    }
+
+    // Initialize default lab state
+    updateUnitCircleState();
+    updateTransformLab();
+    updatePolarPreset();
+
+    // ================= AI STUDY ASSISTANT SIMULATOR =================
+    const botKnowledge = {
+      'identities': {
+        title: "Proving Trigonometric Identities",
+        explanation: "Always start with the more complex side. Rewrite all terms in terms of $\\sin\\theta$ and $\\cos\\theta$, look for common denominators, and use Pythagorean identities like $\\sin^2\\theta + \\cos^2\\theta = 1$.",
+        resources: [
+          { title: "3Blue1Brown - Trigonometry Fundamentals", url: "https://www.youtube.com/results?search_query=3blue1brown+trigonometry" },
+          { title: "Khan Academy - Trigonometric Identities", url: "https://www.khanacademy.org/math/trigonometry/trig-equations-and-identities" }
+        ]
+      },
+      'phase': {
+        title: "Phase Shift vs. Period",
+        explanation: "In $y = A\\sin(B(x - C)) + D$, the **Period** is $\\frac{2\\pi}{B}$ (horizontal cycle length). The **Phase Shift** is $C$ (horizontal translation left or right). Remember to factor out $B$ first!",
+        resources: [
+          { title: "Organic Chemistry Tutor - Graphing Trig Functions", url: "https://www.youtube.com/results?search_query=organic+chemistry+tutor+trig+phase+shift" }
+        ]
+      },
+      'polar': {
+        title: "Polar to Cartesian Conversions",
+        explanation: "To convert $(r, \\theta)$ to $(x, y)$, use $x = r\\cos\\theta$ and $y = r\\sin\\theta$. To convert back, use $r = \\sqrt{x^2 + y^2}$ and $\\tan\\theta = \\frac{y}{x}$.",
+        resources: [
+          { title: "Paul's Online Math Notes - Polar Coordinates", url: "https://tutorial.math.lamar.edu/Classes/CalcII/PolarCoordinates.aspx" }
+        ]
+      }
+    };
+
+    function askBot(query) {
+      document.getElementById('chat-input').value = query;
+      handleChatSubmit(new Event('submit'));
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const query = input.value.trim();
+      if (!query) return;
+
+      const chatStream = document.getElementById('chat-stream');
+
+      // Add User Bubble
+      const userBubble = document.createElement('div');
+      userBubble.className = "flex items-start gap-3 justify-end";
+      userBubble.innerHTML = `
+        <div class="bg-brand-600 text-white p-3 rounded-2xl rounded-tr-none text-xs sm:text-sm max-w-md">
+          ${query}
+        </div>
+      `;
+      chatStream.appendChild(userBubble);
+      input.value = '';
+
+      // Match Knowledge Base
+      let response = botKnowledge['identities'];
+      const qLower = query.toLowerCase();
+      if (qLower.includes('phase') || qLower.includes('period')) response = botKnowledge['phase'];
+      if (qLower.includes('polar') || qLower.includes('cartesian')) response = botKnowledge['polar'];
+
+      // Simulate Bot Response Delay
+      setTimeout(() => {
+        const botBubble = document.createElement('div');
+        botBubble.className = "flex items-start gap-3";
+        botBubble.innerHTML = `
+          <div class="w-8 h-8 rounded-lg bg-brand-600/20 border border-brand-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="bot" class="w-4 h-4 text-brand-400"></i>
+          </div>
+          <div class="glass-card p-4 rounded-2xl rounded-tl-none max-w-2xl text-xs sm:text-sm text-slate-200 space-y-3">
+            <h4 class="font-bold text-brand-400">${response.title}</h4>
+            <p>${response.explanation}</p>
+            <div class="border-t border-slate-800 pt-2 space-y-1">
+              <span class="text-xs font-semibold text-slate-400 block">Recommended Resources:</span>
+              ${response.resources.map(r => `
+                <a href="${r.url}" target="_blank" class="flex items-center space-x-1 text-xs text-brand-400 hover:underline">
+                  <i data-lucide="external-link" class="w-3 h-3"></i>
+                  <span>${r.title}</span>
+                </a>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        chatStream.appendChild(botBubble);
+        lucide.createIcons();
+        renderMathInElement(botBubble);
+        chatStream.scrollTop = chatStream.scrollHeight;
+      }, 400);
+    }
+  </script>
+</body>
+</html>
